@@ -1,6 +1,7 @@
 // يحفظ التطبيق للعمل دون إنترنت، ويجلب أحدث نسخة من الصفحة كلما وُجد اتصال
-const CACHE = 'talib-1448-1';
-const FILES = ['./', 'manifest.webmanifest', 'fonts.css', 'html2canvas.min.js', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const CACHE = 'talib-1448-2';
+const FILES = ['./', 'manifest.webmanifest', 'fonts.css', 'html2canvas.min.js', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'guide-1.webp', 'guide-2.webp', 'guide-3.webp', 'guide-4.webp', 'guide-5.webp', 'guide-6.webp', 'guide-7.webp', 'guide-8.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

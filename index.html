@@ -42,7 +42,8 @@
     .hdr h1{font-size:24px;font-weight:700;line-height:1.4}
     .hdr .c{font-size:14px;font-weight:500;color:var(--gold2)}
     .hdr .d{font-size:13.5px;color:rgba(255,255,255,.82)}
-    .hdr .btn{margin-top:10px;padding:9px 20px}
+    .hb{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+    .hdr .btn{margin-top:10px;padding:9px 16px}
     h2{font-size:20px;color:var(--navy);line-height:1.5}
     .mut{color:var(--textmd);font-size:14px}
 
@@ -104,6 +105,25 @@
     .src{margin-top:16px;font-size:13.5px;color:var(--textmd);line-height:1.8}
     .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
 
+    /* الدليل */
+    .toc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+    .toc .btn{text-align:right;font-size:14.5px;padding:10px 12px}
+    .gs{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:18px;margin-top:14px;display:grid;grid-template-columns:1fr 290px;gap:6px 20px;align-items:start;break-inside:avoid;scroll-margin-top:10px;outline:0}
+    .gs h3{font-size:19px;color:var(--navy);line-height:1.45;display:flex;gap:10px;align-items:flex-start}
+    .gs h3 i{flex:none;font-style:normal;background:var(--navy);color:var(--gold2);border-radius:8px;min-width:32px;text-align:center;font-size:18px;line-height:32px}
+    .gs img{display:block;width:100%;height:auto;border:1.5px solid var(--border);border-radius:12px}
+    .gs ol{list-style:none;margin-top:8px}
+    .gs ol li{display:flex;gap:9px;padding:5px 0;line-height:1.65}
+    .gs ol li>b:first-child{flex:none;width:25px;height:25px;border-radius:50%;background:#b4350b;color:#fff;text-align:center;font-size:14px;line-height:26px}
+    .gs p{line-height:1.7;margin-top:6px}
+    .gs .use{background:var(--hi);border:1px solid #eeddb0;border-radius:9px;padding:9px 13px;margin-top:10px}
+    .gs .use b{color:var(--navy)}
+    .gs.w{grid-template-columns:1fr}
+    .gs table{width:100%;border-collapse:collapse;margin-top:8px}
+    .gs th,.gs td{text-align:right;padding:9px 8px;border-top:1px solid var(--border);line-height:1.6;vertical-align:top}
+    .gs th{color:var(--navy);white-space:nowrap}
+    @media (max-width:640px){.gs{grid-template-columns:1fr;padding:15px}.gs img{max-width:330px;margin:8px auto 0}}
+
     /* التثبيت والنوافذ */
     .card{background:#fff;border:1.5px solid var(--border);border-radius:11px;padding:16px;margin-top:12px}
     .card.me{border-color:var(--gold)}
@@ -135,6 +155,7 @@
       .no,.dlg{display:none!important}.only{display:block}
       body{background:#fff}main{max-width:none;padding:8px 0}.ex.past{opacity:1}
       *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      .gs{grid-template-columns:1fr 225px;padding:12px;margin-top:9px;font-size:13.5px;line-height:1.5}.gs.w{grid-template-columns:1fr}.gs ol li{padding:2px 0}.gs th,.gs td{padding:3px 8px}
       @page{size:A4;margin:12mm}
     }
   </style>
@@ -144,7 +165,7 @@
   <div class="c">الكلية التقنية بأبها | قسم تقنيات الأعمال</div>
   <h1>جدول اختباراتي</h1>
   <div class="d">الاختبارات النهائية | التدريب الصباحي | <bdi>1448/07/15</bdi> – <bdi>1448/07/25</bdi> <span>هـ</span></div>
-  <button type="button" class="btn gold no" id="hInst">⬇ تثبيت التطبيق على الجوال</button>
+  <div class="hb no"><button type="button" class="btn gold" id="hInst">⬇ تثبيت التطبيق</button> <button type="button" class="btn" id="hGuide">📖 دليل الاستخدام</button></div>
 </header>
 <main id="main" tabindex="-1"></main>
 
@@ -365,7 +386,7 @@ function fromHash(){
     const x={}; h.get('s').split('.').forEach(t=>{if(SEC2[t])x[SEC2[t]]=t;else if(COURSES[t]&&COURSES[t].gen)x[t]='';});
     if(Object.keys(x).length&&!same(x,sel))guest=x;
   }
-  const v=h.get('p'); screen=guest?'sched':v==='inst'?'inst':v==='pick'||!Object.keys(sel).length?'pick':'sched';
+  const v=h.get('p'); screen=guest?'sched':v==='inst'||v==='guide'?v:v==='pick'||!Object.keys(sel).length?'pick':'sched';
 }
 function go(v){
   guest=null; q='';open='';all=false;
@@ -450,6 +471,52 @@ function schedHtml(){
     +(guest?'':'<button type="button" class="btn no" data-go="pick" style="margin-top:14px">✏️ تعديل المواد</button>');
 }
 
+/* ── دليل الاستخدام ───────────────────────────────────────────── */
+// الصور guide-1 إلى guide-8 ملتقطة من التطبيق نفسه، والأرقام فيها تقابل أرقام الشرح
+const GUIDE=[
+  {t:'ابحث عن مادتك',img:['ابحث','خانة البحث وفيها اسم مادة، وتحتها نتيجة البحث'],
+   s:['اكتب في الخانة <b>اسم المادة</b>، أو رمزها مثل محسب101، أو رقم شعبتك.','تظهر المواد المطابقة وأنت تكتب. إن نسيت الاسم فاضغط «تصفّح كل المواد».']},
+  {t:'اختر شعبتك',img:['شعبة','شعب المادة ومع كل شعبة اسم مدربها'],
+   s:['اضغط اسم المادة لتظهر شُعبها.','اضغط <b>رقم شعبتك</b>، وتأكد من اسم المدرب تحته. القاعة تختلف من شعبة إلى أخرى، فلا تخمّن الرقم.'],
+   p:'مواد مبنى الدراسات العامة، مثل الرياضيات، ليس لها شُعب هنا: تُضاف بضغطة واحدة.'},
+  {t:'أضف بقية موادك',img:['مواد','قائمة موادي وزر حذف وزر عرض جدولي'],
+   s:['بعد كل إضافة تعود الخانة فارغة، فاكتب المادة التالية، وهكذا حتى تكتمل موادك.','أخطأت في مادة؟ اضغط <b>حذف</b> بجانبها، أو ابحث عنها من جديد واختر الشعبة الصحيحة.','إذا اكتملت موادك فاضغط <b>عرض جدولي</b>.'],
+   use:'تفعل هذا مرة واحدة. يُحفظ جدولك في جهازك، وتجده كلما فتحت التطبيق.'},
+  {t:'اقرأ جدولك',img:['جدول','شاشة جدولي: الأزرار الأربعة، وأقرب اختبار، وبطاقات الاختبارات'],
+   s:['أربعة أزرار: صورة وتذكير ورابط وطباعة، وشرحها في الخطوات التالية.','أقرب اختبار لك وكم بقي عليه.','اليوم والتاريخ بالهجري والميلادي.','المادة ووقت الاختبار ورقم اللجنة.','رقم القاعة، أو المبنى 14 لمواد الدراسات العامة.'],
+   p:'إن ظهر لك تنبيه أحمر بكلمة <b>تعارض</b> فعندك مادتان في وقت واحد: راجع أرقام شُعبك، ثم راجع القسم.'},
+  {t:'ضع تذكيرًا في تقويم جوالك',img:['تذكير','نافذة التذكير وفيها خيارات قبله بيوم وبساعتين وبساعة'],
+   s:['اضغط زر <b>تذكير</b>، ثم اختر متى ينبهك: قبل الاختبار بيوم، أو ساعتين، أو ساعة. ولك أن تختار أكثر من واحد.','اضغط <b>إضافة كل الاختبارات</b>، فينزل ملف مواعيد. افتحه ثم وافق على إضافته إلى التقويم.','إن لم يفتح الملف فافتح هذا الخيار، وأضف الاختبارات إلى تقويم Google واحدًا واحدًا.'],
+   p:'افتح تقويمك بعدها وتأكد من ظهور المواعيد ومن التنبيه، لأن بعض التقاويم تستعمل تنبيهها الخاص.',
+   use:'ينبهك جوالك قبل كل اختبار ومعه رقم القاعة، ولو لم تفتح التطبيق.'},
+  {t:'شارك جدولك صورة',img:['صورة','نافذة الصورة وفيها زر المشاركة وزر الحفظ'],
+   s:['اكتب اسمك في خانة الاسم إن أردت ظهوره في الصورة، ثم اضغط زر <b>صورة</b>، فتظهر لك معاينتها.','اضغط <b>مشاركة</b>، واختر واتساب أو تليجرام أو غيرهما، ثم اختر من ترسل إليه.','أو اضغط <b>حفظ</b> لتبقى الصورة في جهازك.'],
+   p:'على بعض أجهزة الكمبيوتر يظهر زر «نسخ الصورة» بدل المشاركة، فانسخها والصقها في المحادثة.',
+   use:'يراها أهلك أو زميلك مباشرة دون فتح أي رابط، ويمكنك جعلها خلفية لجوالك.'},
+  {t:'شارك رابط جدولك',img:['رابط','جدول وصل برابط وفيه زر اعتمده جدولًا لي'],
+   s:['اضغط زر <b>رابط</b> وأرسله. من يفتحه يرى مواعيدك وقاعاتك، ولا يظهر له اسمك.','يضغط زميلك <b>اعتمده جدولًا لي</b>، فيصبح الجدول جدوله دون أن يبحث عن المواد.'],
+   p:'إن كانت شُعب زميلك مختلفة فليضغط «تعديل المواد» ويصححها، لأن قاعته قد تختلف.',
+   use:'يوفر على زملائك في الشعب نفسها بناء الجدول، وينقل جدولك إلى جهازك الآخر. والصورة ثابتة، أما الرابط فيعرض آخر تحديث منشور للجدول.'},
+  {t:'اطبع جدولك أو احفظه PDF',img:['طباعة','ورقة مطبوعة فيها جدول الاختبارات'],
+   s:['اضغط زر <b>طباعة</b>، فيخرج الجدول مرتبًا على ورقة A4 دون أزرار.'],
+   p:'لحفظه ملفًا، اختر «حفظ بتنسيق PDF» بدل الطابعة. وفي آيفون: من شاشة الطباعة اضغط المشاركة ثم «حفظ في الملفات».',
+   use:'ورقة تعلقها في غرفتك أو تضعها في حقيبتك، ولا تحتاج إلى جوال ولا شحن.'}
+];
+const GN={ابحث:1,شعبة:2,مواد:3,جدول:4,تذكير:5,صورة:6,رابط:7,طباعة:8};
+function guideHtml(){
+  return `<h2>دليل الاستخدام</h2><p class="mut">من البحث عن أول مادة حتى التذكير والمشاركة والطباعة. الأرقام في الصور هي أرقام الشرح، وأسماء المواد فيها للمثال.</p>
+    <div class="toc no">${GUIDE.map((g,i)=>`<button type="button" class="btn" data-to="g${i+1}">${i+1}. ${g.t}</button>`).join('')}</div>
+    <div class="acts no" style="grid-template-columns:1fr 1fr"><button type="button" class="btn" id="gLink">🔗 مشاركة الدليل</button><button type="button" class="btn" id="gPrint">🖨 طباعة الدليل</button></div>`
+    +GUIDE.map((g,i)=>`<section class="gs" id="g${i+1}" tabindex="-1"><div><h3><i>${i+1}</i>${g.t}</h3><ol>${g.s.map((x,j)=>`<li><b>${j+1}</b><span>${x}</span></li>`).join('')}</ol>${g.p?`<p class="mut">${g.p}</p>`:''}${g.use?`<p class="use"><b>فائدته:</b> ${g.use}</p>`:''}</div><img src="guide-${GN[g.img[0]]}.webp" alt="${g.img[1]}"></section>`).join('')
+    +`<section class="gs w"><div><h3>أيها أختار؟</h3><table>
+      <tr><th>📆 تذكير</th><td>حتى لا يفوتك موعد. ابدأ به.</td></tr>
+      <tr><th>📸 صورة</th><td>لإرسال الجدول إلى أهلك، أو الرجوع إليه بسرعة.</td></tr>
+      <tr><th>🔗 رابط</th><td>لزميل في شُعبك نفسها، أو لنقل الجدول إلى جهاز آخر.</td></tr>
+      <tr><th>🖨 طباعة</th><td>لورقة تعلقها أو ملف PDF.</td></tr></table></div></section>
+    <section class="gs w"><div><h3>قبل أن تذهب إلى الاختبار</h3><p>افتح التطبيق وأنت متصل بالإنترنت في الليلة السابقة، وتأكد من القاعة. فالصورة والورقة والتذكير لا تتغير إن تغير الجدول بعدها.</p><p>ولتفتح جدولك بلا إنترنت، ثبّت التطبيق بزر «تثبيت التطبيق» أعلى الشاشة.</p></div></section>
+    <button type="button" class="btn dark no" data-go="sched" style="width:100%;margin-top:16px;padding:14px;font-size:17px">${Object.keys(sel).length?'العودة إلى جدولي':'ابدأ ببناء جدولي'}</button>`;
+}
+
 /* ── شاشة التثبيت ─────────────────────────────────────────────── */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
@@ -462,8 +529,8 @@ function instHtml(){
 }
 function render(){
   $('hInst').hidden=standalone||installed||screen==='inst';
-  $('hInst').textContent=mobile?'⬇ تثبيت التطبيق على الجوال':'⬇ تثبيت التطبيق';
-  $('main').innerHTML=screen==='pick'?pickHtml():screen==='inst'?instHtml():schedHtml();
+  $('hGuide').hidden=screen==='guide';
+  $('main').innerHTML=screen==='pick'?pickHtml():screen==='inst'?instHtml():screen==='guide'?guideHtml():schedHtml();
   if(screen==='pick')drawPick(lost.length?`تغيّر الجدول ولم نعد نجد: ${lost.join('، ')}. أضف شعبتك من جديد.`:'');
 }
 
@@ -515,6 +582,12 @@ $('iSave').addEventListener('click',()=>{down(url,'جدول-اختباراتي-1
 document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();}));
 
 /* ── الأحداث ──────────────────────────────────────────────────── */
+async function shareUrl(b,title,u){
+  const t=b.textContent;
+  if(navigator.share&&mobile){try{await navigator.share({title,url:u});return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(u);b.textContent='✓ نُسخ';}catch(e){window.prompt('انسخ الرابط:',u);}
+  setTimeout(()=>b.textContent=t,1800);
+}
 $('main').addEventListener('click',async ev=>{
   const b=ev.target.closest('button'); if(!b)return; const d=b.dataset;
   if(d.go){lost=d.go==='pick'?lost:[];go(d.go);}
@@ -524,14 +597,11 @@ $('main').addEventListener('click',async ev=>{
   else if(b.id==='allBtn'){all=!all;q='';open='';drawPick();}
   else if(b.id==='adopt'){sel={...guest};save();lost=[];go('sched');}
   else if(b.id==='bImg')makeImage(b);
-  else if(b.id==='bPrint')print();
+  else if(b.id==='bPrint'||b.id==='gPrint')print();
+  else if(d.to){const t=$(d.to);t.scrollIntoView({behavior:'smooth'});t.focus({preventScroll:true});}
+  else if(b.id==='gLink')shareUrl(b,'دليل استخدام جدول اختباراتي',location.origin+location.pathname+'#p=guide');
   else if(b.id==='bCal'){$('cMsg').textContent='';$('cList').innerHTML=cur().map(e=>`<a href="${esc(gLink(e))}" target="_blank" rel="noopener">${esc(e.name)}<small>${e.d.day} ${e.d.hj}، ${PERIODS[e.pi][1]}</small></a>`).join('');$('dCal').showModal();}
-  else if(b.id==='bLink'){
-    const u=location.origin+location.pathname+'#'+new URLSearchParams({s:token(guest||sel)}), t=b.textContent;
-    if(navigator.share&&mobile){try{await navigator.share({title:'جدول اختباراتي',url:u});return;}catch(e){if(e.name==='AbortError')return;}}
-    try{await navigator.clipboard.writeText(u);b.textContent='✓ نُسخ';}catch(e){window.prompt('انسخ الرابط:',u);}
-    setTimeout(()=>b.textContent=t,1800);
-  }
+  else if(b.id==='bLink')shareUrl(b,'جدول اختباراتي',location.origin+location.pathname+'#'+new URLSearchParams({s:token(guest||sel)}));
   else if(b.id==='doInst'&&prompt0){const p=prompt0;prompt0=null;render();p.prompt();}
 });
 $('main').addEventListener('input',e=>{
@@ -542,6 +612,7 @@ $('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='fin
 addEventListener('popstate',()=>{document.querySelectorAll('.dlg[open]').forEach(d=>d.close());q='';open='';all=false;fromHash();render();});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt0=e;if(screen==='inst')render();});
 addEventListener('appinstalled',()=>{prompt0=null;installed=true;if(screen==='inst')go('sched');else $('hInst').hidden=true;});
+$('hGuide').addEventListener('click',()=>go('guide'));
 $('hInst').addEventListener('click',()=>{if(prompt0){const p=prompt0;prompt0=null;p.prompt();}else go('inst');});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 fromHash(); render();
