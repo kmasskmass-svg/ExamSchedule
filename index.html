@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جدول اختباراتي — الاختبارات النهائية، قسم تقنيات الأعمال</title>
+  <meta name="description" content="اختر موادك واحصل على جدول اختباراتك النهائية مرتبًا بالتاريخ والقاعة">
+  <meta name="theme-color" content="#0c1e2d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="جدول اختباراتي">
+  <!-- الصورة والعنوان عند إرسال الرابط. إن سميت المستودع باسم غير ExamSchedule فغيّر الاسم في الأسطر الثلاثة التي فيها https -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ar_SA">
+  <meta property="og:url" content="https://kmasskmass-svg.github.io/ExamSchedule/">
+  <meta property="og:title" content="جدول اختباراتي — الاختبارات النهائية">
+  <meta property="og:description" content="اختر موادك واحصل على جدولك بالتاريخ والقاعة | الكلية التقنية بأبها | قسم تقنيات الأعمال">
+  <meta property="og:image" content="https://kmasskmass-svg.github.io/ExamSchedule/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://kmasskmass-svg.github.io/ExamSchedule/share.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="fonts.css">
+  <script src="html2canvas.min.js" defer></script>
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --navy:#0c1e2d; --navy2:#1a3448; --gold:#c4962a; --gold2:#e8c04a;
+      --cream:#f8f5ee; --white:#fff; --text:#1a2535; --textmd:#4a5a70;
+      --border:#dee4ef; --even:#f4f7fc; --hi:#fef8e6;
+    }
+    body{font-family:'Tajawal',Arial,sans-serif;background:var(--cream);color:var(--text);font-size:15px;line-height:1.6}
+    button,input{font-family:inherit;color:inherit}
+    :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+    [hidden]{display:none!important}
+    main{max-width:760px;margin:0 auto;padding:18px 16px 40px;outline:0}
+    .hdr{background:linear-gradient(155deg,#0a1a27,#1a3448);color:#fff;text-align:center;padding:18px 16px 14px;border-bottom:3px solid var(--gold)}
+    .hdr h1{font-size:24px;font-weight:700;line-height:1.4}
+    .hdr .c{font-size:14px;font-weight:500;color:var(--gold2)}
+    .hdr .d{font-size:13.5px;color:rgba(255,255,255,.82)}
+    .hdr .btn{margin-top:10px;padding:9px 20px}
+    h2{font-size:20px;color:var(--navy);line-height:1.5}
+    .mut{color:var(--textmd);font-size:14px}
+
+    .btn{padding:11px 16px;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;border:1.5px solid var(--navy);background:#fff;color:var(--navy);text-align:center}
+    .btn:hover{background:var(--even)}
+    .btn:disabled{opacity:.6;cursor:wait}
+    .gold{background:var(--gold2);border-color:var(--gold2)}.gold:hover{background:#f0cd62}
+    .dark{background:var(--navy);color:var(--gold2)}.dark:hover{background:var(--navy2)}
+    .text{border:0;background:none;color:var(--navy);font-size:14.5px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px 4px}
+
+    /* البحث والإضافة */
+    .find{display:block;width:100%;border:2px solid var(--navy);border-radius:11px;padding:14px 16px;font-size:18px;background:#fff;margin:10px 0 4px}
+    .res{display:grid;gap:8px;margin:8px 0 6px}
+    .co{background:#fff;border:1.5px solid var(--border);border-radius:11px;overflow:hidden}
+    .co.open{border-color:var(--gold)}
+    .co-h{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:right;padding:12px 16px;cursor:pointer;font-size:16.5px;font-weight:700;color:var(--navy);line-height:1.45}
+    .co-h:hover{background:var(--hi)}
+    .co-h small{display:block;font-size:13.5px;font-weight:500;color:var(--textmd)}
+    .co-h .go{flex:none;font-size:14px;color:#7a5a10}
+    .co-b{padding:2px 12px 12px;border-top:1px solid var(--border)}
+    .co-b p{font-size:14px;color:var(--textmd);padding:8px 4px}
+    .secs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .sec{border:1.5px solid var(--border);border-radius:9px;background:var(--even);padding:9px 12px;text-align:right;cursor:pointer;line-height:1.5}
+    .sec b{display:block;font-size:17px;color:var(--navy)}
+    .sec span{font-size:13.5px;color:var(--textmd)}
+    .sec:hover{border-color:var(--gold);background:var(--hi)}
+    .sec[aria-pressed=true]{background:var(--navy)}.sec[aria-pressed=true] b{color:var(--gold2)}.sec[aria-pressed=true] span{color:#d5dde8}
+    .mine{margin-top:22px}
+    .mine li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--border);border-radius:11px;padding:10px 14px;margin-top:8px;list-style:none}
+    .mine li div{flex:1;font-weight:700;color:var(--navy);line-height:1.5}
+    .mine li small{display:block;font-weight:500;font-size:13.5px;color:var(--textmd)}
+    .rm{flex:none;border:0;background:none;color:#a12a2a;font-size:14px;font-weight:700;cursor:pointer;padding:10px 6px}
+    .foot{position:sticky;bottom:0;padding:12px 0;margin-top:14px;background:linear-gradient(to top,var(--cream) 75%,transparent)}
+    .foot .btn{width:100%;font-size:17px;padding:14px}
+
+    /* الجدول */
+    .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+    .name{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-size:16px;background:#fff}
+    .box{border-radius:10px;padding:11px 16px;margin:12px 0;background:var(--hi);border:1px solid #eeddb0}
+    .box b{color:var(--navy)}
+    .bad{background:#fdeeee;border-color:#ecc0c0;color:#7d1d1d}.bad b{color:#7d1d1d}
+    .box .btn{margin-top:8px;margin-left:6px}
+    .ex{display:grid;grid-template-columns:104px 1fr 104px;background:#fff;border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-top:10px;break-inside:avoid}
+    .ex>div{padding:12px 8px}
+    .ex .dt{background:var(--navy);color:#fff;text-align:center;line-height:1.45}
+    .ex .dt b{display:block;font-size:18px;color:var(--gold2)}
+    .ex .dt span{display:block;font-size:13.5px}
+    .ex .in{padding:12px 16px}
+    .ex h3{font-size:17.5px;color:var(--navy);line-height:1.45}
+    .ex h3 span{font-size:14px;font-weight:500;color:var(--textmd)}
+    .ex .tm{font-size:16px;font-weight:700}
+    .ex .in p{font-size:14px;color:var(--textmd)}
+    .ex .rm2{text-align:center;border-right:1.5px dashed var(--border);display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+    .ex .rm2 span{font-size:13.5px;color:var(--textmd)}
+    .ex .rm2 b{font-size:29px;color:var(--navy)}
+    .ex.past{opacity:.6}
+    .ex.clash{border-color:#c74b4b}
+    .tag{display:inline-block;background:var(--gold2);color:var(--navy);border-radius:5px;font-size:13px;font-weight:700;padding:0 8px}
+    .src{margin-top:16px;font-size:13.5px;color:var(--textmd);line-height:1.8}
+    .ttl{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+
+    /* التثبيت والنوافذ */
+    .card{background:#fff;border:1.5px solid var(--border);border-radius:11px;padding:16px;margin-top:12px}
+    .card.me{border-color:var(--gold)}
+    .card h3{font-size:17px;color:var(--navy)}.card h4{font-size:15px;margin-top:10px}.card ol{padding-right:20px;line-height:1.95}
+    .dlg{margin:auto;border:0;border-radius:14px;padding:18px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--text)}
+    .dlg::backdrop{background:rgba(10,26,39,.65)}
+    .dlg .pv{max-height:46vh;overflow:auto;border:1.5px solid var(--border);border-radius:8px;margin-top:8px}
+    .dlg .pv img{display:block;width:100%}
+    .dlg .btn{display:block;width:100%;margin-top:10px}
+    .dlg label{display:flex;gap:10px;align-items:center;padding:8px 2px;font-size:16px;cursor:pointer}
+    .dlg input[type=checkbox]{width:21px;height:21px;accent-color:var(--navy)}
+    .dlg details{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+    .dlg summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
+    .dlg a{display:block;padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;margin-top:7px;color:var(--navy);font-weight:700;text-decoration:none;line-height:1.5}
+    .dlg a small{display:block;font-weight:500;color:var(--textmd)}
+    .dlg [role=status]{margin-top:10px;font-size:14px;color:var(--textmd)}
+    .only{display:none}
+
+    @media (max-width:640px){
+      .acts{grid-template-columns:1fr 1fr}
+      .ex{grid-template-columns:86px 1fr 78px}
+      .ex .in{padding:11px 12px}
+      .ex .rm2 b{font-size:25px}
+      .secs{grid-template-columns:1fr}
+    }
+    .shot .no{display:none!important}.shot .only{display:block}
+    .shot .ex{grid-template-columns:104px 1fr 104px}.shot .ex.past{opacity:1}
+    @media print{
+      .no,.dlg{display:none!important}.only{display:block}
+      body{background:#fff}main{max-width:none;padding:8px 0}.ex.past{opacity:1}
+      *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      @page{size:A4;margin:12mm}
+    }
+  </style>
+</head>
+<body>
+<header class="hdr">
+  <div class="c">الكلية التقنية بأبها | قسم تقنيات الأعمال</div>
+  <h1>جدول اختباراتي</h1>
+  <div class="d">الاختبارات النهائية | التدريب الصباحي | <bdi>1448/07/15</bdi> – <bdi>1448/07/25</bdi> <span>هـ</span></div>
+  <button type="button" class="btn gold no" id="hInst">⬇ تثبيت التطبيق على الجوال</button>
+</header>
+<main id="main" tabindex="-1"></main>
+
+<dialog class="dlg" id="dImg" aria-labelledby="dImgT">
+  <h2 id="dImgT">صورة جدولك جاهزة</h2>
+  <div class="pv" tabindex="0" aria-label="معاينة الصورة"><img id="iPrev" alt="صورة جدول الاختبارات"></div>
+  <button type="button" class="btn gold" id="iShare">📤 مشاركة: واتساب أو تليجرام أو غيرهما</button>
+  <button type="button" class="btn gold" id="iCopy">📋 نسخ الصورة للصقها في المحادثة</button>
+  <button type="button" class="btn" id="iSave">💾 حفظ</button>
+  <button type="button" class="btn" data-close>إغلاق</button>
+  <p role="status" id="iMsg"></p>
+</dialog>
+
+<dialog class="dlg" id="dCal" aria-labelledby="dCalT">
+  <h2 id="dCalT">تذكير في تقويم الجوال</h2>
+  <p class="mut">متى تريد أن يذكّرك قبل كل اختبار؟</p>
+  <label><input type="checkbox" value="-P1D" checked> قبله بيوم</label>
+  <label><input type="checkbox" value="-PT2H"> قبله بساعتين</label>
+  <label><input type="checkbox" value="-PT1H" checked> قبله بساعة</label>
+  <button type="button" class="btn gold" id="cAll">📆 إضافة كل الاختبارات</button>
+  <p class="mut" style="margin-top:8px">سينزل ملف مواعيد. افتحه ثم اختر الإضافة إلى التقويم.</p>
+  <details><summary>لم يفتح الملف؟ أضفها في تقويم Google واحدًا واحدًا</summary><p class="mut">هنا يكون التذكير بحسب إعدادات تقويمك.</p><div id="cList"></div></details>
+  <button type="button" class="btn" data-close>إغلاق</button>
+  <p role="status" id="cMsg"></p>
+</dialog>
+
+<script>
+/* ── البيانات ──────────────────────────────────────────────────────
+   كل يوم فيه فترتان p:[الأولى، الثانية]، وفي كل فترة:
+     gen     : مقرر يُختبر في مبنى الدراسات العامة (14)
+     reserve : أسماء الاحتياط (فارغة في الملف؛ اكتبها هنا بين علامتي التنصيص فتظهر)
+     courses : [اسم المقرر، رمزه، لجانه]
+   وكل لجنة: [الشعبة، عدد المتدربين، رقم اللجنة، القاعة، مدرب الشعبة]
+   والشعبتان أو المدربان في لجنة واحدة يفصل بينهما " / "            */
+const PERIODS = [['الفترة الأولى','8:00 صباحاً'],['الفترة الثانية','10:30 صباحاً']];
+const DAYS = [
+  {day:'الخميس', hj:'15/7/1448', iso:'2026-12-24', p:[
+    {gen:'', reserve:'', courses:[
+      ['مبادئ إدارة الأعمال','ادار101',[
+        ['60274',34,1,301,'عبدالله سعد العسيري'],
+        ['60265',31,2,302,'علي احمد المغيدي'],
+        ['60268',29,3,303,'حسن مانع آل عمير'],
+        ['60269',30,4,304,'محمد علي عسيري'],
+        ['60286',30,5,305,'عبدالله سعد العسيري'],
+        ['60398',30,6,306,'ناصر علي آل مانع'],
+        ['60281',25,7,308,'عبدالله سعد العسيري'],
+        ['60294',25,8,309,'عبدالله سعد العسيري'],
+        ['60263',26,9,310,'حسن مانع آل عمير'],
+        ['60401',22,10,311,'علي احمد المغيدي']]],
+      ['موضوعات مختارة','ادار285',[
+        ['60301',28,11,312,'محمد علي عسيري'],
+        ['60378 / 60393',28,12,313,'محمد علي عسيري']]]]},
+    {gen:'', reserve:'', courses:[
+      ['إدارة الجودة الشاملة','ادار271',[
+        ['60392',30,1,301,'عبدالرحمن عبدالله الرعيني'],
+        ['60306',26,2,302,'عبدالرحمن عبدالله الرعيني'],
+        ['60374',22,3,303,'عبدالرحمن عبدالله الرعيني'],
+        ['60298',22,4,304,'عبدالرحمن عبدالله الرعيني']]],
+      ['ريادة الاعمال في المجال المالي','رياد266',[
+        ['60453',31,5,305,'عبدالله يحيى آل فائع'],
+        ['60457',22,6,306,'عبدالله يحيى آل فائع']]]]}]},
+
+  {day:'الأحد', hj:'18/7/1448', iso:'2026-12-27', p:[
+    {gen:'', reserve:'', courses:[
+      ['مبادئ المحاسبة','محسب101',[
+        ['60279',28,1,301,'حسن احمد السيد'],
+        ['60291',28,2,302,'حسن احمد السيد'],
+        ['60288',26,3,303,'حسن احمد السيد'],
+        ['60406 / 60273',34,4,304,'حسن احمد السيد / علي محمد عسيري'],
+        ['75744',22,5,305,'عبدالعزيز عبدالله حرمل']]],
+      ['محاسبة متوسطة(1)','محسب111',[
+        ['60296',21,6,306,'خالد عبدالله آل محمد بن سعيد'],
+        ['60302 / 60304',31,7,308,'خالد عبدالله آل محمد بن سعيد']]],
+      ['محاسبة متوسطة(2)','محسب212',[
+        ['60333 / 60326',31,8,309,'علي محمد عسيري'],
+        ['60316',13,9,310,'علي محمد عسيري']]],
+      ['موضوعات مختارة','محسب285',[
+        ['60338',19,10,311,'علي محمد آل موسى'],
+        ['60343',19,11,312,'علي محمد آل موسى']]]]},
+    {gen:['رياضيات','رياض101'], reserve:'', courses:[
+      ['إدارة الموارد البشرية','ادار231',[
+        ['60364',23,1,301,'عضوان سعيد الاحمري'],
+        ['60359',23,2,302,'عضوان سعيد الاحمري'],
+        ['69183',24,3,303,'عضوان سعيد الاحمري']]],
+      ['مراجعة','محسب266',[
+        ['60347',23,4,304,'الحسين سالم آل عثمان'],
+        ['60346',20,5,305,'عبدالعزيز هادي القحطاني']]]]}]},
+
+  {day:'الاثنين', hj:'19/7/1448', iso:'2026-12-28', p:[
+    {gen:['لغة انجليزية','انجل113'], reserve:'', courses:[]},
+    {gen:['لغة انجليزية','انجل111'], reserve:'', courses:[
+      ['إدارة الوقت','ادار241',[
+        ['60295 / 60376',35,1,301,'تركي أحمد عسيري'],
+        ['60353',12,2,302,'تركي أحمد عسيري']]],
+      ['محاسبة منشات مالية','محسب251',[
+        ['60317',28,3,303,'عبدالسلام عبدالله القحطاني'],
+        ['60322',25,4,304,'عبدالسلام عبدالله القحطاني'],
+        ['69184',22,5,305,'عبدالسلام عبدالله القحطاني']]]]}]},
+
+  {day:'الثلاثاء', hj:'20/7/1448', iso:'2026-12-29', p:[
+    {gen:'', reserve:'', courses:[
+      ['مقدمة في الإحصاء','احصا101',[
+        ['61080',33,1,301,'خالد مداوي القحطاني'],
+        ['61044',25,2,302,'خالد مداوي القحطاني'],
+        ['61050',26,3,303,'خالد مداوي القحطاني'],
+        ['61041',25,4,304,'خالد مداوي القحطاني'],
+        ['61045',25,5,305,'خالد مداوي القحطاني'],
+        ['61057',24,6,306,'خالد مداوي القحطاني'],
+        ['61073',19,7,308,'خالد مداوي القحطاني']]]]},
+    {gen:['ثقافة إسلامية','اسلم101'], reserve:'', courses:[]}]},
+
+  {day:'الأربعاء', hj:'21/7/1448', iso:'2026-12-30', p:[
+    {gen:'', reserve:'', courses:[
+      ['أساسيات ريادة الأعمال','رياد101',[
+        ['61157',24,1,301,'الحسين سالم آل عثمان'],
+        ['61151',20,2,302,'محمد علي عسيري'],
+        ['61152 / 61154',34,3,303,'تركي أحمد عسيري'],
+        ['61153',21,4,304,'محمد علي عسيري'],
+        ['61156 / 61158',33,5,305,'الحسين سالم آل عثمان / عبدالسلام عبدالله القحطاني']]],
+      ['محاسبة الزكاة والدخل','محسب261',[
+        ['60340 / 60334',27,6,306,'الحسين سالم آل عثمان']]],
+      ['ريادة الاعمال في مجال الإدارة','رياد262',[
+        ['60449',29,7,308,'حسن مانع آل عمير'],
+        ['60447',24,8,309,'حسن مانع آل عمير'],
+        ['60451',24,9,310,'حسن مانع آل عمير']]]]},
+    {gen:['كتابة فنية','عربي101'], reserve:'', courses:[
+      ['إدارة وتقنيات المكاتب','ادار121',[
+        ['60383',27,1,301,'عبدالرحمن سعيد آل حمحوم'],
+        ['60287',23,2,302,'عبدالرحمن سعيد آل حمحوم'],
+        ['60314',22,3,303,'ناصر علي آل مانع'],
+        ['60367',19,4,304,'عبدالرحمن سعيد آل حمحوم']]]]}]},
+
+  {day:'الخميس', hj:'22/7/1448', iso:'2026-12-31', p:[
+    {gen:'', reserve:'', courses:[
+      ['إجراءات السكرتارية','ادار222',[
+        ['60285',24,1,301,'ابراهيم سعيد الشهراني'],
+        ['60354',22,2,302,'ابراهيم سعيد الشهراني'],
+        ['60375',22,3,303,'ابراهيم سعيد الشهراني'],
+        ['60371',20,4,304,'ابراهيم سعيد الشهراني']]],
+      ['محاسبة تكاليف','محسب241',[
+        ['60330',21,5,305,'كليب احمد الزهراني'],
+        ['69188 / 60313',34,6,306,'كليب احمد الزهراني']]],
+      ['المحاسبة باللغة الانجليزية','محسب275',[
+        ['60339',20,7,308,'علي محمد آل موسى'],
+        ['60336',19,8,309,'علي محمد آل موسى']]]]},
+    {gen:'', reserve:'', courses:[
+      ['الاتصالات الإدارية','ادار111',[
+        ['60271',29,1,301,'يحيى محمد عسيري'],
+        ['60365',22,2,302,'عبدالرحمن عبدالله الرعيني'],
+        ['60379',22,3,303,'يحيى محمد عسيري'],
+        ['60310',21,4,304,'يحيى محمد عسيري']]],
+      ['محاسبة حكومية','محسب131',[
+        ['60297',21,5,305,'عبدالله سعيد القحطاني'],
+        ['60303',20,6,306,'عبدالله سعيد القحطاني'],
+        ['60466',15,7,308,'عبدالله سعيد القحطاني']]]]}]},
+
+  {day:'الأحد', hj:'25/7/1448', iso:'2027-01-03', p:[
+    {gen:'', reserve:'', courses:[
+      ['مقدمة في الأقتصاد','اقصد101',[
+        ['60266',30,1,301,'ظافر عبدالله الشهري'],
+        ['60278',30,2,302,'ظافر عبدالله الشهري'],
+        ['60284',29,3,303,'ظافر عبدالله الشهري'],
+        ['60276',28,4,304,'ظافر عبدالله الشهري'],
+        ['60399',28,5,305,'سعيد عبدالرحمن الشهري'],
+        ['60264',28,6,306,'ظافر عبدالله الشهري'],
+        ['60270',27,7,308,'سعيد عبدالرحمن الشهري'],
+        ['60290',27,8,309,'سعيد عبدالرحمن الشهري'],
+        ['60267',26,9,310,'ظافر عبدالله الشهري'],
+        ['60405 / 60404',31,10,311,'سعيد عبدالرحمن الشهري'],
+        ['60403',12,11,312,'سعيد عبدالرحمن الشهري']]]]},
+    {gen:['سلوك وظيفي','اسلك201'], reserve:'', courses:[]}]}
+];
+
+/* ── أدوات ────────────────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = s => s.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim();
+const cnt = (n,one,two,few,many) => n===1?one : n===2?two : (n%100>=3&&n%100<=10)?`${n} ${few}` : `${n} ${many}`;
+const nSub = n => cnt(n,'مادة واحدة','مادتان','مواد','مادة');
+const nDay = n => cnt(n,'يوم واحد','يومين','أيام','يومًا');
+// الحروف والأرقام في وسمين منفصلين لأن أداة الصورة تقطّع الكلمة المختلطة
+const codeHtml = c => `<span><span>${c.replace(/\d+/,'')}</span><span>${c.replace(/\D+/,'')}</span></span>`;
+const START = ['08:00','10:30'];
+const ksaDay = ms => new Date(ms+3*36e5).toISOString().slice(0,10);
+
+// المواد: لكل مادة رمزها وشعبها، ومواد مبنى الدراسات العامة بلا شعب
+const COURSES = {};
+DAYS.forEach((d,di)=>d.p.forEach((p,pi)=>{
+  if(p.gen)COURSES[p.gen[1]]={code:p.gen[1],name:p.gen[0],gen:true,di,pi,secs:{}};
+  p.courses.forEach(([name,code,list])=>list.forEach(([sec,,com,room,tr])=>sec.split(' / ').forEach(s=>{
+    (COURSES[code]=COURSES[code]||{code,name,gen:false,di,pi,secs:{}}).secs[s]={sec:s,com,room,tr,di,pi};
+  })));
+}));
+const LIST = Object.values(COURSES).sort((a,b)=>norm(a.name).localeCompare(norm(b.name),'ar'));
+const SEC2 = {}; LIST.forEach(c=>Object.keys(c.secs).forEach(s=>SEC2[s]=c.code));
+
+/* ── الحفظ في الجهاز ──────────────────────────────────────────── */
+// sel: رمز المادة ← رقم الشعبة (فارغ لمواد مبنى الدراسات العامة)
+const KEY='talib-1448-1';
+let sel={}, name='', lost=[];
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');sel=o.s||{};name=o.n||'';}catch(e){}
+function clean(x){
+  const out={},bad=[];
+  for(const [c,s] of Object.entries(x)){ const k=COURSES[c]; if(k&&(k.gen||k.secs[s]))out[c]=k.gen?'':s; else bad.push(s||c); }
+  return [out,bad];
+}
+[sel,lost]=clean(sel);
+function save(){try{localStorage.setItem(KEY,JSON.stringify({s:sel,n:name}))}catch(e){}}
+
+/* ── الشاشات: pick البحث والإضافة، sched الجدول، inst التثبيت ──── */
+let screen='', guest=null, q='', open='', all=false;
+const same=(a,b)=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort());
+const token=x=>Object.entries(x).map(([c,s])=>s||c).join('.');
+function fromHash(){
+  const h=new URLSearchParams(location.hash.slice(1)); guest=null;
+  if(h.has('s')){
+    const x={}; h.get('s').split('.').forEach(t=>{if(SEC2[t])x[SEC2[t]]=t;else if(COURSES[t]&&COURSES[t].gen)x[t]='';});
+    if(Object.keys(x).length&&!same(x,sel))guest=x;
+  }
+  const v=h.get('p'); screen=guest?'sched':v==='inst'?'inst':v==='pick'||!Object.keys(sel).length?'pick':'sched';
+}
+function go(v){
+  guest=null; q='';open='';all=false;
+  const u=v==='sched'?location.pathname+location.search:'#p='+v;
+  try{history.pushState(null,'',u)}catch(e){}
+  screen=v==='sched'&&!Object.keys(sel).length?'pick':v; render(); scrollTo(0,0); $('main').focus({preventScroll:true});
+}
+
+/* ── شاشة البحث ───────────────────────────────────────────────── */
+function matches(){
+  const n=norm(q); if(!n)return all?LIST:[];
+  if(/^\d+$/.test(n)&&n.length>3)return LIST.filter(c=>Object.keys(c.secs).some(s=>s.startsWith(n)));
+  const k=n.replace(/ /g,'');
+  return LIST.filter(c=>{
+    const w=norm(c.name).replace(/\(/g,' (').split(' ').filter(Boolean), code=norm(c.code);
+    return code.startsWith(k)||(/^\d+$/.test(k)&&code.endsWith(k))||w.some((_,i)=>{const s=w.slice(i).join(' ');return s.startsWith(n)||(s.startsWith('ال')&&s.slice(2).startsWith(n));});
+  });
+}
+function resHtml(){
+  const m=matches(), n=norm(q), num=/^\d{4,}$/.test(n);
+  if(!m.length)return n?'<p class="mut" style="padding:8px 4px">لا توجد مادة بهذا الاسم أو الرقم في الجدول. جرّب كلمة أخرى من اسمها، أو تصفّح كل المواد.</p>':'';
+  return m.map(c=>{
+    const on=c.code in sel, op=!c.gen&&(open===c.code||num||(m.length===1&&n));
+    const secs=Object.values(c.secs).filter(s=>!num||s.sec.startsWith(n)).sort((a,b)=>a.sec-b.sec);
+    return `<div class="co${op?' open':''}"><button type="button" class="co-h" data-co="${esc(c.code)}" ${c.gen?'':`aria-expanded="${!!op}"`}><span>${esc(c.name)}<small>${codeHtml(c.code)}${c.gen?' — مبنى الدراسات العامة (14)':''}</small></span><span class="go">${on?'✓ مضافة':c.gen?'+ إضافة':op?'':'اختر شعبتك'}</span></button>`
+      +(op?`<div class="co-b"><p>اضغط شعبتك لإضافتها:</p><div class="secs">${secs.map(s=>`<button type="button" class="sec" data-sec="${s.sec}" aria-pressed="${sel[c.code]===s.sec}"><b>${s.sec}</b><span>${esc(s.tr)}</span></button>`).join('')}</div></div>`:'')+`</div>`;
+  }).join('');
+}
+function mineHtml(){
+  const e=Object.entries(sel); if(!e.length)return '';
+  return `<section class="mine"><h2>موادي: ${nSub(e.length)}</h2><ul>${e.map(([c,s])=>`<li><div>${esc(COURSES[c].name)}<small>${codeHtml(c)}${s?`، شعبة ${s}، ${esc(COURSES[c].secs[s].tr)}`:' — مبنى الدراسات العامة (14)'}</small></div><button type="button" class="rm" data-rm="${esc(c)}" aria-label="حذف ${esc(COURSES[c].name)}">حذف</button></li>`).join('')}</ul></section>
+    <div class="foot"><button type="button" class="btn dark" data-go="sched">عرض جدولي</button></div>`;
+}
+function pickHtml(){
+  return `<h2><label for="find" id="findL"></label></h2>
+    <p class="mut">اكتب اسم المادة أو رمزها أو رقم شعبتك.</p>
+    <input class="find" id="find" type="text" autocomplete="off" enterkeyhint="search">
+    <p id="added" role="status" class="mut"></p>
+    <div class="res" id="res"></div>
+    <button type="button" class="text" id="allBtn"></button>
+    <div id="mine"></div>`;
+}
+function drawPick(msg){
+  const n=Object.keys(sel).length;
+  $('findL').textContent=n?'أضف مادة أخرى':'ابحث عن مادتك الأولى';
+  $('find').placeholder=n?'ابحث عن المادة التالية':'مثال: مبادئ المحاسبة'; $('find').value=q;
+  $('res').innerHTML=resHtml(); $('mine').innerHTML=mineHtml();
+  $('allBtn').textContent=all?'إخفاء القائمة':'تصفّح كل المواد'; $('allBtn').hidden=!!norm(q)&&matches().length>0;
+  if(msg!==undefined)$('added').textContent=msg;
+}
+function add(c,s){
+  const old=c in sel; sel[c]=s; save(); q='';open='';all=false;
+  drawPick(`✓ ${old?'عُدّلت':'أُضيفت'} ${COURSES[c].name}${s?`، شعبة ${s}`:''}.`);
+  scrollTo({top:0,behavior:'smooth'}); $('find').focus({preventScroll:true});
+}
+
+/* ── شاشة الجدول ──────────────────────────────────────────────── */
+function exams(x){
+  return Object.entries(x).map(([c,s])=>{
+    const k=COURSES[c], e=s?k.secs[s]:k, d=DAYS[e.di];
+    return {code:c,name:k.name,gen:k.gen,sec:s,com:e.com,room:e.room,tr:e.tr,di:e.di,pi:e.pi,d,at:new Date(`${d.iso}T${START[e.pi]}:00+03:00`)};
+  }).sort((a,b)=>a.at-b.at);
+}
+const left=e=>Math.round((Date.parse(e.d.iso)-Date.parse(ksaDay(Date.now())))/864e5);
+const leftTxt=n=>n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':`بعد ${nDay(n)}`;
+function schedHtml(){
+  const x=guest||sel, list=exams(x), days=new Set(list.map(e=>e.di)).size, next=list.find(e=>e.at>Date.now());
+  const clash=list.filter(e=>list.some(o=>o!==e&&+o.at===+e.at));
+  return (guest?`<div class="box no"><b>هذا جدول أُرسل إليك برابط.</b><br><button type="button" class="btn gold" id="adopt">اعتمده جدولًا لي</button>${Object.keys(sel).length?'<button type="button" class="btn" data-go="sched">العودة إلى جدولي</button>':'<button type="button" class="btn" data-go="pick">أنشئ جدولي</button>'}${Object.keys(sel).length?'<p class="mut">اعتماده يحلّ محل جدولك المحفوظ.</p>':''}</div>`:'')
+    +(lost.length&&!guest?`<div class="box bad no"><b>تغيّر الجدول:</b> لم نعد نجد ${lost.map(esc).join('، ')}. اضغط «تعديل المواد» وأضف شعبتك من جديد.</div>`:'')
+    +`<div class="ttl"><h2>${guest?'جدول الاختبارات':'جدولي'}</h2><span class="mut">${nSub(list.length)} في ${nDay(days)}</span></div>`
+    +(name&&!guest?`<h2 class="only" id="nm">${esc(name)}</h2>`:'<h2 class="only" id="nm"></h2>')
+    +(guest?'':`<input class="name no" id="name" type="text" maxlength="60" placeholder="اسمك، ليظهر في الصورة (اختياري)" aria-label="اسمك، ليظهر في الصورة" autocomplete="name" value="${esc(name)}">`)
+    +`<div class="acts no"><button type="button" class="btn gold" id="bImg">📸 صورة</button><button type="button" class="btn gold" id="bCal">📆 تذكير</button><button type="button" class="btn" id="bLink">🔗 رابط</button><button type="button" class="btn" id="bPrint">🖨 طباعة</button></div>`
+    +(clash.length?`<div class="box bad"><b>تعارض:</b> ${[...new Set(clash.map(e=>+e.at))].map(t=>{const c=clash.filter(e=>+e.at===t);return `${c.map(e=>esc(e.name)).join(' و')} في وقت واحد (${c[0].d.day} ${c[0].d.hj}، ${PERIODS[c[0].pi][1]})`}).join('، و')}. تأكد من شُعبك، ثم راجع القسم.</div>`:'')
+    +`<div class="box no">${next?`<b>أقرب اختبار ${leftTxt(left(next))}:</b> ${esc(next.name)}، ${next.d.day} ${PERIODS[next.pi][1]}، ${next.gen?'مبنى الدراسات العامة (14)':`قاعة ${next.room}`}`:'بدأت كل اختباراتك أو انتهت. بالتوفيق.'}</div>`
+    +list.map(e=>{const n=left(e);return `<article class="ex${n<0?' past':''}${clash.includes(e)?' clash':''}"><div class="dt"><b>${e.d.day}</b><span>${e.d.hj}</span><span>${e.d.iso.split('-').reverse().join('/')}</span></div>
+      <div class="in"><h3>${esc(e.name)} ${codeHtml(e.code)}</h3><div class="tm">${PERIODS[e.pi][1]} ${n===0?'<span class="tag no">اليوم</span>':n===1?'<span class="tag no">غدًا</span>':n<0?'<span class="tag no">انتهى</span>':''}</div>
+      <p>${PERIODS[e.pi][0]}${e.gen?'، والقاعة غير محددة في الجدول':`، لجنة ${e.com}، شعبة ${e.sec}`}</p>${e.gen?'':`<p>المدرب: ${esc(e.tr)}</p>`}</div>
+      <div class="rm2">${e.gen?'<span>مبنى الدراسات العامة</span><b>14</b>':`<span>القاعة</span><b>${e.room}</b>`}</div></article>`}).join('')
+    +`<p class="src">المصدر: جدول قاعات ولجان الاختبارات النهائية في القسم. إن كانت لك مادة لا تجدها هنا فهي ليست في هذا الجدول، فاسأل عنها القسم.</p>`
+    +(guest?'':'<button type="button" class="btn no" data-go="pick" style="margin-top:14px">✏️ تعديل المواد</button>');
+}
+
+/* ── شاشة التثبيت ─────────────────────────────────────────────── */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let prompt0=null, installed=false;
+function instHtml(){
+  const b=prompt0?'<button type="button" class="btn gold" id="doInst" style="margin-top:10px">⬇ ثبّت الآن</button>':'';
+  const m=`<div class="card${mobile?' me':''}"><h3>📱 للجوال</h3>${mobile?b:''}<h4>آيفون وآيباد</h4><ol><li>افتح الرابط في متصفح Safari.</li><li>اضغط زر المشاركة (مربع يخرج منه سهم إلى أعلى).</li><li>اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».</li></ol><h4>أندرويد</h4><ol><li>افتح الرابط في متصفح Chrome.</li><li>اضغط قائمة النقاط الثلاث.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol></div>`;
+  const d=`<div class="card${mobile?'':' me'}"><h3>💻 للكمبيوتر</h3>${mobile?'':b}<h4>Chrome أو Edge</h4><ol><li>اضغط أيقونة التثبيت في طرف شريط العنوان.</li><li>اضغط «تثبيت».</li></ol><h4>Safari (ماك)</h4><ol><li>افتح قائمة «ملف».</li><li>اختر «إضافة إلى Dock» ثم «إضافة».</li></ol></div>`;
+  return `<h2>تثبيت التطبيق على الجوال والكمبيوتر</h2><p class="mut">يفتح من أيقونته، ويعمل دون إنترنت. وفي آيفون قد تحتاج إلى إضافة موادك مرة أخرى بعد التثبيت، أو ثبّته قبل إضافتها.</p>${mobile?m+d:d+m}<button type="button" class="btn" data-go="sched" style="margin-top:14px">رجوع</button>`;
+}
+function render(){
+  $('hInst').hidden=standalone||installed||screen==='inst';
+  $('hInst').textContent=mobile?'⬇ تثبيت التطبيق على الجوال':'⬇ تثبيت التطبيق';
+  $('main').innerHTML=screen==='pick'?pickHtml():screen==='inst'?instHtml():schedHtml();
+  if(screen==='pick')drawPick(lost.length?`تغيّر الجدول ولم نعد نجد: ${lost.join('، ')}. أضف شعبتك من جديد.`:'');
+}
+
+/* ── التقويم ──────────────────────────────────────────────────── */
+const zt=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,'');
+const evTitle=e=>`اختبار ${e.name} (${e.gen?'مبنى الدراسات العامة 14':'قاعة '+e.room})`;
+const evPlace=e=>`الكلية التقنية بأبها، ${e.gen?'مبنى الدراسات العامة (14)':'قاعة '+e.room}`;
+const evDesc=e=>`${PERIODS[e.pi].join(' ')}\n${e.name} (${e.code})${e.gen?'':`\nلجنة ${e.com}، شعبة ${e.sec}\nالمدرب: ${e.tr}`}`;
+// لا يذكر الجدول مدة الاختبار، فيُسجَّل وقت البدء وحده
+function icsText(list,alarms){
+  const t=x=>x.replace(/\\/g,'\\\\').replace(/[,;]/g,'\\$&').replace(/\n/g,'\\n');
+  const fold=l=>{let o='',n=0;for(const c of l){const b=new TextEncoder().encode(c).length;if(n+b>73){o+='\r\n ';n=1;}o+=c;n+=b;}return o;};
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Abha TVTC//My Exams 1448//AR','CALSCALE:GREGORIAN'];
+  list.forEach(e=>{
+    out.push('BEGIN:VEVENT',`UID:${e.sec||e.d.iso+'-'+(e.pi+1)+'-b14'}@abha-my-exams-1448`,`DTSTAMP:${zt(new Date())}`,`DTSTART:${zt(e.at)}`,`SUMMARY:${t(evTitle(e))}`,`LOCATION:${t(evPlace(e))}`,`DESCRIPTION:${t(evDesc(e))}`);
+    alarms.forEach(a=>out.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${t(evTitle(e))}`,`TRIGGER:${a}`,'END:VALARM'));
+    out.push('END:VEVENT');
+  });
+  return out.concat('END:VCALENDAR').map(fold).join('\r\n')+'\r\n';
+}
+const gLink=e=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:evTitle(e),dates:`${zt(e.at)}/${zt(e.at)}`,details:evDesc(e),location:evPlace(e)});
+const cur=()=>exams(guest||sel);
+function down(url,n){const a=document.createElement('a');a.href=url;a.download=n;document.body.append(a);a.click();a.remove();}
+$('cAll').addEventListener('click',()=>{
+  const al=[...document.querySelectorAll('#dCal input:checked')].map(i=>i.value);
+  const u=URL.createObjectURL(new Blob([icsText(cur(),al)],{type:'text/calendar;charset=utf-8'}));
+  down(u,'my-exams-1448.ics'); setTimeout(()=>URL.revokeObjectURL(u),60000);
+  $('cMsg').textContent='نزل الملف. افتحه من التنزيلات ثم أضف المواعيد إلى تقويمك.';
+});
+
+/* ── الصورة ───────────────────────────────────────────────────── */
+let file=null, url='';
+async function makeImage(btn){
+  const t=btn.textContent; btn.disabled=true; btn.textContent='⏳ لحظات…';
+  try{
+    const c=await html2canvas(document.body,{backgroundColor:'#f8f5ee',scrollX:0,scrollY:0,windowWidth:760,windowHeight:400,scale:2,onclone:d=>d.body.classList.add('shot')});
+    const b=await new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('blob')),'image/png'));
+    file=new File([b],'my-exams-1448.png',{type:'image/png'}); if(url)URL.revokeObjectURL(url); url=URL.createObjectURL(b); $('iPrev').src=url;
+    let sh=false; try{sh=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+    const cp=!!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);
+    $('iShare').hidden=!sh; $('iCopy').hidden=sh||!cp; $('iMsg').textContent=sh||cp?'':'هذا المتصفح لا يدعم المشاركة المباشرة. احفظ الصورة ثم أرسلها.';
+    $('dImg').showModal();
+  }catch(e){alert('تعذّر تجهيز الصورة. استخدم زر «طباعة» بدلًا من ذلك.');}
+  finally{btn.disabled=false;btn.textContent=t;}
+}
+$('iShare').addEventListener('click',async()=>{try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')$('iMsg').textContent='تعذّرت المشاركة من هذا المتصفح. احفظ الصورة ثم أرسلها.';}});
+$('iCopy').addEventListener('click',async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);$('iMsg').textContent='✓ نُسخت الصورة. الصقها في المحادثة.';}catch(e){$('iMsg').textContent='تعذّر النسخ. احفظ الصورة ثم أرسلها.';}});
+$('iSave').addEventListener('click',()=>{down(url,'جدول-اختباراتي-1448.png');$('iMsg').textContent='بدأ حفظ الصورة في جهازك.';});
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();}));
+
+/* ── الأحداث ──────────────────────────────────────────────────── */
+$('main').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button'); if(!b)return; const d=b.dataset;
+  if(d.go){lost=d.go==='pick'?lost:[];go(d.go);}
+  else if(d.co){const c=COURSES[d.co]; if(c.gen)add(d.co,''); else{open=open===d.co?'':d.co;drawPick();const n=[...document.querySelectorAll('[data-co]')].find(x=>x.dataset.co===d.co);if(n)n.focus();}}
+  else if(d.sec)add(SEC2[d.sec],d.sec);
+  else if(d.rm){const n=COURSES[d.rm].name;delete sel[d.rm];save();drawPick(`حُذفت ${n}.`);$('find').focus({preventScroll:true});}
+  else if(b.id==='allBtn'){all=!all;q='';open='';drawPick();}
+  else if(b.id==='adopt'){sel={...guest};save();lost=[];go('sched');}
+  else if(b.id==='bImg')makeImage(b);
+  else if(b.id==='bPrint')print();
+  else if(b.id==='bCal'){$('cMsg').textContent='';$('cList').innerHTML=cur().map(e=>`<a href="${esc(gLink(e))}" target="_blank" rel="noopener">${esc(e.name)}<small>${e.d.day} ${e.d.hj}، ${PERIODS[e.pi][1]}</small></a>`).join('');$('dCal').showModal();}
+  else if(b.id==='bLink'){
+    const u=location.origin+location.pathname+'#'+new URLSearchParams({s:token(guest||sel)}), t=b.textContent;
+    if(navigator.share&&mobile){try{await navigator.share({title:'جدول اختباراتي',url:u});return;}catch(e){if(e.name==='AbortError')return;}}
+    try{await navigator.clipboard.writeText(u);b.textContent='✓ نُسخ';}catch(e){window.prompt('انسخ الرابط:',u);}
+    setTimeout(()=>b.textContent=t,1800);
+  }
+  else if(b.id==='doInst'&&prompt0){const p=prompt0;prompt0=null;render();p.prompt();}
+});
+$('main').addEventListener('input',e=>{
+  if(e.target.id==='find'){q=e.target.value;open='';all=false;$('res').innerHTML=resHtml();$('added').textContent='';$('allBtn').textContent='تصفّح كل المواد';$('allBtn').hidden=!!norm(q)&&matches().length>0;}
+  if(e.target.id==='name'){name=e.target.value.trim();$('nm').textContent=name;save();}
+});
+$('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='find'||e.target.id==='name'))e.target.blur();});
+addEventListener('popstate',()=>{document.querySelectorAll('.dlg[open]').forEach(d=>d.close());q='';open='';all=false;fromHash();render();});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt0=e;if(screen==='inst')render();});
+addEventListener('appinstalled',()=>{prompt0=null;installed=true;if(screen==='inst')go('sched');else $('hInst').hidden=true;});
+$('hInst').addEventListener('click',()=>{if(prompt0){const p=prompt0;prompt0=null;p.prompt();}else go('inst');});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+fromHash(); render();
+</script>
+</body>
+</html>
