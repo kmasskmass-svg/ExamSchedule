@@ -351,6 +351,10 @@ const nDay = n => cnt(n,'يوم واحد','يومين','أيام','يومًا');
 const codeHtml = c => `<span><span>${c.replace(/\d+/,'')}</span><span>${c.replace(/\D+/,'')}</span></span>`;
 const START = ['08:00','10:30'];
 const ksaDay = ms => new Date(ms+3*36e5).toISOString().slice(0,10);
+// يختفي اليوم بعد هذه الساعة بتوقيت السعودية. غيّرها إن كانت اختباراتكم تنتهي بعدها
+const DAY_END = '14:00';
+const ended = di => Date.now() >= +new Date(`${DAYS[di].iso}T${DAY_END}:00+03:00`);
+let showOld = false;
 
 // المواد: لكل مادة رمزها وشعبها، ومواد مبنى الدراسات العامة بلا شعب
 const COURSES = {};
@@ -389,7 +393,7 @@ function fromHash(){
   const v=h.get('p'); screen=guest?'sched':v==='inst'||v==='guide'?v:v==='pick'||!Object.keys(sel).length?'pick':'sched';
 }
 function go(v){
-  guest=null; q='';open='';all=false;
+  guest=null; q='';open='';all=false;showOld=false;
   const u=v==='sched'?location.pathname+location.search:'#p='+v;
   try{history.pushState(null,'',u)}catch(e){}
   screen=v==='sched'&&!Object.keys(sel).length?'pick':v; render(); scrollTo(0,0); $('main').focus({preventScroll:true});
@@ -397,7 +401,7 @@ function go(v){
 
 /* ── شاشة البحث ───────────────────────────────────────────────── */
 function matches(){
-  const n=norm(q); if(!n)return all?LIST:[];
+  const n=norm(q); if(!n)return all?LIST.filter(c=>!ended(c.di)):[];
   if(/^\d+$/.test(n)&&n.length>3)return LIST.filter(c=>Object.keys(c.secs).some(s=>s.startsWith(n)));
   const k=n.replace(/ /g,'');
   return LIST.filter(c=>{
@@ -409,6 +413,7 @@ function resHtml(){
   const m=matches(), n=norm(q), num=/^\d{4,}$/.test(n);
   if(!m.length)return n?'<p class="mut" style="padding:8px 4px">لا توجد مادة بهذا الاسم أو الرقم في الجدول. جرّب كلمة أخرى من اسمها، أو تصفّح كل المواد.</p>':'';
   return m.map(c=>{
+    if(ended(c.di))return `<div class="co"><div class="co-h" style="cursor:default;background:none"><span>${esc(c.name)}<small>${codeHtml(c.code)} — انتهى اختبارها يوم ${DAYS[c.di].day} ${DAYS[c.di].hj}</small></span></div></div>`;
     const on=c.code in sel, op=!c.gen&&(open===c.code||num||(m.length===1&&n));
     const secs=Object.values(c.secs).filter(s=>!num||s.sec.startsWith(n)).sort((a,b)=>a.sec-b.sec);
     return `<div class="co${op?' open':''}"><button type="button" class="co-h" data-co="${esc(c.code)}" ${c.gen?'':`aria-expanded="${!!op}"`}><span>${esc(c.name)}<small>${codeHtml(c.code)}${c.gen?' — مبنى الدراسات العامة (14)':''}</small></span><span class="go">${on?'✓ مضافة':c.gen?'+ إضافة':op?'':'اختر شعبتك'}</span></button>`
@@ -416,8 +421,8 @@ function resHtml(){
   }).join('');
 }
 function mineHtml(){
-  const e=Object.entries(sel); if(!e.length)return '';
-  return `<section class="mine"><h2>موادي: ${nSub(e.length)}</h2><ul>${e.map(([c,s])=>`<li><div>${esc(COURSES[c].name)}<small>${codeHtml(c)}${s?`، شعبة ${s}، ${esc(COURSES[c].secs[s].tr)}`:' — مبنى الدراسات العامة (14)'}</small></div><button type="button" class="rm" data-rm="${esc(c)}" aria-label="حذف ${esc(COURSES[c].name)}">حذف</button></li>`).join('')}</ul></section>
+  const has=Object.keys(sel).length, e=Object.entries(sel).filter(([c])=>!ended(COURSES[c].di)); if(!has)return '';
+  return (!e.length?'':`<section class="mine"><h2>موادي: ${nSub(e.length)}</h2><ul>${e.map(([c,s])=>`<li><div>${esc(COURSES[c].name)}<small>${codeHtml(c)}${s?`، شعبة ${s}، ${esc(COURSES[c].secs[s].tr)}`:' — مبنى الدراسات العامة (14)'}</small></div><button type="button" class="rm" data-rm="${esc(c)}" aria-label="حذف ${esc(COURSES[c].name)}">حذف</button></li>`).join('')}</ul></section>`)+`
     <div class="foot"><button type="button" class="btn dark" data-go="sched">عرض جدولي</button></div>`;
 }
 function pickHtml(){
@@ -453,20 +458,22 @@ function exams(x){
 const left=e=>Math.round((Date.parse(e.d.iso)-Date.parse(ksaDay(Date.now())))/864e5);
 const leftTxt=n=>n===0?'اليوم':n===1?'غدًا':n===2?'بعد يومين':`بعد ${nDay(n)}`;
 function schedHtml(){
-  const x=guest||sel, list=exams(x), days=new Set(list.map(e=>e.di)).size, next=list.find(e=>e.at>Date.now());
+  const x=guest||sel, every=exams(x), past=every.filter(e=>ended(e.di)).length, list=every.filter(e=>showOld||!ended(e.di)), days=new Set(list.map(e=>e.di)).size, next=list.find(e=>e.at>Date.now());
   const clash=list.filter(e=>list.some(o=>o!==e&&+o.at===+e.at));
   return (guest?`<div class="box no"><b>هذا جدول أُرسل إليك برابط.</b><br><button type="button" class="btn gold" id="adopt">اعتمده جدولًا لي</button>${Object.keys(sel).length?'<button type="button" class="btn" data-go="sched">العودة إلى جدولي</button>':'<button type="button" class="btn" data-go="pick">أنشئ جدولي</button>'}${Object.keys(sel).length?'<p class="mut">اعتماده يحلّ محل جدولك المحفوظ.</p>':''}</div>`:'')
     +(lost.length&&!guest?`<div class="box bad no"><b>تغيّر الجدول:</b> لم نعد نجد ${lost.map(esc).join('، ')}. اضغط «تعديل المواد» وأضف شعبتك من جديد.</div>`:'')
-    +`<div class="ttl"><h2>${guest?'جدول الاختبارات':'جدولي'}</h2><span class="mut">${nSub(list.length)} في ${nDay(days)}</span></div>`
+    +`<div class="ttl"><h2>${guest?'جدول الاختبارات':'جدولي'}</h2><span class="mut">${list.length?`${past&&!showOld?'المتبقي: ':''}${nSub(list.length)} في ${nDay(days)}`:''}</span></div>`
     +(name&&!guest?`<h2 class="only" id="nm">${esc(name)}</h2>`:'<h2 class="only" id="nm"></h2>')
     +(guest?'':`<input class="name no" id="name" type="text" maxlength="60" placeholder="اسمك، ليظهر في الصورة (اختياري)" aria-label="اسمك، ليظهر في الصورة" autocomplete="name" value="${esc(name)}">`)
-    +`<div class="acts no"><button type="button" class="btn gold" id="bImg">📸 صورة</button><button type="button" class="btn gold" id="bCal">📆 تذكير</button><button type="button" class="btn" id="bLink">🔗 رابط</button><button type="button" class="btn" id="bPrint">🖨 طباعة</button></div>`
+    +(list.length?'':'<div class="box no"><b>انتهت اختباراتك.</b> نسأل الله لك التوفيق.</div>')
+    +`<div class="acts no"${list.length?'':' hidden'}><button type="button" class="btn gold" id="bImg">📸 صورة</button><button type="button" class="btn gold" id="bCal">📆 تذكير</button><button type="button" class="btn" id="bLink">🔗 رابط</button><button type="button" class="btn" id="bPrint">🖨 طباعة</button></div>`
     +(clash.length?`<div class="box bad"><b>تعارض:</b> ${[...new Set(clash.map(e=>+e.at))].map(t=>{const c=clash.filter(e=>+e.at===t);return `${c.map(e=>esc(e.name)).join(' و')} في وقت واحد (${c[0].d.day} ${c[0].d.hj}، ${PERIODS[c[0].pi][1]})`}).join('، و')}. تأكد من شُعبك، ثم راجع القسم.</div>`:'')
-    +`<div class="box no">${next?`<b>أقرب اختبار ${leftTxt(left(next))}:</b> ${esc(next.name)}، ${next.d.day} ${PERIODS[next.pi][1]}، ${next.gen?'مبنى الدراسات العامة (14)':`قاعة ${next.room}`}`:'بدأت كل اختباراتك أو انتهت. بالتوفيق.'}</div>`
-    +list.map(e=>{const n=left(e);return `<article class="ex${n<0?' past':''}${clash.includes(e)?' clash':''}"><div class="dt"><b>${e.d.day}</b><span>${e.d.hj}</span><span>${e.d.iso.split('-').reverse().join('/')}</span></div>
-      <div class="in"><h3>${esc(e.name)} ${codeHtml(e.code)}</h3><div class="tm">${PERIODS[e.pi][1]} ${n===0?'<span class="tag no">اليوم</span>':n===1?'<span class="tag no">غدًا</span>':n<0?'<span class="tag no">انتهى</span>':''}</div>
+    +`<div class="box no"${list.length?'':' hidden'}>${next?`<b>أقرب اختبار ${leftTxt(left(next))}:</b> ${esc(next.name)}، ${next.d.day} ${PERIODS[next.pi][1]}، ${next.gen?'مبنى الدراسات العامة (14)':`قاعة ${next.room}`}`:'بدأت كل اختباراتك أو انتهت. بالتوفيق.'}</div>`
+    +list.map(e=>{const n=left(e),fin=ended(e.di);return `<article class="ex${fin?' past':''}${clash.includes(e)?' clash':''}"><div class="dt"><b>${e.d.day}</b><span>${e.d.hj}</span><span>${e.d.iso.split('-').reverse().join('/')}</span></div>
+      <div class="in"><h3>${esc(e.name)} ${codeHtml(e.code)}</h3><div class="tm">${PERIODS[e.pi][1]} ${fin?'<span class="tag no">انتهى</span>':n===0?'<span class="tag no">اليوم</span>':n===1?'<span class="tag no">غدًا</span>':''}</div>
       <p>${PERIODS[e.pi][0]}${e.gen?'، والقاعة غير محددة في الجدول':`، لجنة ${e.com}، شعبة ${e.sec}`}</p>${e.gen?'':`<p>المدرب: ${esc(e.tr)}</p>`}</div>
       <div class="rm2">${e.gen?'<span>مبنى الدراسات العامة</span><b>14</b>':`<span>القاعة</span><b>${e.room}</b>`}</div></article>`}).join('')
+    +(past?`<button type="button" class="text no" id="bOld">${showOld?'إخفاء ما انتهى':`عرض ما انتهى (${nSub(past)})`}</button>`:'')
     +`<p class="src">المصدر: جدول قاعات ولجان الاختبارات النهائية في القسم. إن كانت لك مادة لا تجدها هنا فهي ليست في هذا الجدول، فاسأل عنها القسم.</p>`
     +(guest?'':'<button type="button" class="btn no" data-go="pick" style="margin-top:14px">✏️ تعديل المواد</button>');
 }
@@ -484,7 +491,7 @@ const GUIDE=[
    use:'تفعل هذا مرة واحدة. يُحفظ جدولك في جهازك، وتجده كلما فتحت التطبيق.'},
   {t:'اقرأ جدولك',img:['جدول','شاشة جدولي: الأزرار الأربعة، وأقرب اختبار، وبطاقات الاختبارات'],
    s:['أربعة أزرار: صورة وتذكير ورابط وطباعة، وشرحها في الخطوات التالية.','أقرب اختبار لك وكم بقي عليه.','اليوم والتاريخ بالهجري والميلادي.','المادة ووقت الاختبار ورقم اللجنة.','رقم القاعة، أو المبنى 14 لمواد الدراسات العامة.'],
-   p:'إن ظهر لك تنبيه أحمر بكلمة <b>تعارض</b> فعندك مادتان في وقت واحد: راجع أرقام شُعبك، ثم راجع القسم.'},
+   p:'كل يوم تنتهي اختباراته يختفي من جدولك، فيبقى أمامك ما لم تختبره بعد. وإن ظهر لك تنبيه أحمر بكلمة <b>تعارض</b> فعندك مادتان في وقت واحد: راجع أرقام شُعبك، ثم راجع القسم.'},
   {t:'ضع تذكيرًا في تقويم جوالك',img:['تذكير','نافذة التذكير وفيها خيارات قبله بيوم وبساعتين وبساعة'],
    s:['اضغط زر <b>تذكير</b>، ثم اختر متى ينبهك: قبل الاختبار بيوم، أو ساعتين، أو ساعة. ولك أن تختار أكثر من واحد.','اضغط <b>إضافة كل الاختبارات</b>، فينزل ملف مواعيد. افتحه ثم وافق على إضافته إلى التقويم.','إن لم يفتح الملف فافتح هذا الخيار، وأضف الاختبارات إلى تقويم Google واحدًا واحدًا.'],
    p:'افتح تقويمك بعدها وتأكد من ظهور المواعيد ومن التنبيه، لأن بعض التقاويم تستعمل تنبيهها الخاص.',
@@ -552,7 +559,7 @@ function icsText(list,alarms){
   return out.concat('END:VCALENDAR').map(fold).join('\r\n')+'\r\n';
 }
 const gLink=e=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:evTitle(e),dates:`${zt(e.at)}/${zt(e.at)}`,details:evDesc(e),location:evPlace(e)});
-const cur=()=>exams(guest||sel);
+const cur=()=>exams(guest||sel).filter(e=>showOld||!ended(e.di));
 function down(url,n){const a=document.createElement('a');a.href=url;a.download=n;document.body.append(a);a.click();a.remove();}
 $('cAll').addEventListener('click',()=>{
   const al=[...document.querySelectorAll('#dCal input:checked')].map(i=>i.value);
@@ -596,6 +603,7 @@ $('main').addEventListener('click',async ev=>{
   else if(d.rm){const n=COURSES[d.rm].name;delete sel[d.rm];save();drawPick(`حُذفت ${n}.`);$('find').focus({preventScroll:true});}
   else if(b.id==='allBtn'){all=!all;q='';open='';drawPick();}
   else if(b.id==='adopt'){sel={...guest};save();lost=[];go('sched');}
+  else if(b.id==='bOld'){showOld=!showOld;render();}
   else if(b.id==='bImg')makeImage(b);
   else if(b.id==='bPrint'||b.id==='gPrint')print();
   else if(d.to){const t=$(d.to);t.scrollIntoView({behavior:'smooth'});t.focus({preventScroll:true});}
@@ -615,6 +623,15 @@ addEventListener('appinstalled',()=>{prompt0=null;installed=true;if(screen==='in
 $('hGuide').addEventListener('click',()=>go('guide'));
 $('hInst').addEventListener('click',()=>{if(prompt0){const p=prompt0;prompt0=null;p.prompt();}else go('inst');});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// يُحدَّث العرض وحده متى انتهى يوم أو تغيّر التاريخ، ولو بقي التطبيق مفتوحًا
+const stamp=()=>ksaDay(Date.now())+DAYS.filter((d,i)=>ended(i)).length;
+let seen=stamp();
+function tick(){
+  if(stamp()===seen||document.querySelector('.dlg[open]')||document.activeElement.tagName==='INPUT'||screen==='guide'||screen==='inst')return;
+  seen=stamp(); render();
+}
+setInterval(tick,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 fromHash(); render();
 </script>
 </body>
